@@ -3,6 +3,12 @@ name: Publish plugin
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing plugin version tag to package and verify
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -10,9 +16,22 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      PLUGIN_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/package.py
-      - run: gh release create "$GITHUB_REF_NAME" anser-plugin.zip --verify-tag --generate-notes
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Package the plugin
+        run: GITHUB_REF_TYPE=tag GITHUB_REF_NAME="$PLUGIN_RELEASE_TAG" python3 scripts/package.py
+      - name: Publish or verify the asset
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$PLUGIN_RELEASE_TAG" --json tagName >/dev/null; then
+            locally_built="$(sha256sum anser-plugin.zip | cut -d ' ' -f 1)"
+            published="$(gh release download "$PLUGIN_RELEASE_TAG" --pattern anser-plugin.zip --output - | sha256sum | cut -d ' ' -f 1)"
+            test "$locally_built" = "$published"
+          else
+            gh release create "$PLUGIN_RELEASE_TAG" anser-plugin.zip --verify-tag --generate-notes
+          fi
