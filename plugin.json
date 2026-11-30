@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "apiVersion": 1,
+  "apiVersion": 2,
   "id": "io.github.ansermail.netease-tags",
   "name": {
     "en": "NetEase Mail Tags",
@@ -10,11 +10,80 @@
     "en": "Show NetEase webmail tags in Anser and optionally sync them as local tags.",
     "zh-CN": "在雁信中显示网易网页邮箱标签，也可以同步为本地标签。"
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "minAppVersion": "0.1.54",
-  "permissions": ["netease.tags.manage"],
+  "permissions": [
+    "web.session.request",
+    "mail.tags.project"
+  ],
   "contributes": {
-    "kind": "neteaseTags",
-    "sections": ["localSync", "accounts"]
+    "kind": "webTagProvider",
+    "configuration": {
+      "accountTypes": [
+        {
+          "provider": "netease",
+          "loginUrl": "https://mail.163.com/",
+          "emailLogins": {
+            "126.com": "https://mail.126.com/",
+            "yeah.net": "https://mail.yeah.net/",
+            "188.com": "https://mail.188.com/",
+            "vip.163.com": "https://vip.163.com/",
+            "vip.126.com": "https://vip.126.com/"
+          }
+        },
+        {
+          "provider": "neteaseWork",
+          "loginUrl": "https://mail.qiye.163.com/"
+        }
+      ],
+      "domains": [
+        "163.com",
+        "126.com",
+        "yeah.net",
+        "188.com"
+      ],
+      "sessionQueryKey": "sid",
+      "sessionCookieNames": [
+        "sid",
+        "Coremail.sid"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/js6/s",
+          "query": {
+            "func": "mbox:listTags"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/js6/s/json",
+          "query": {
+            "func": "mbox:listTags"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/coremail/s/json",
+          "query": {
+            "func": "mbox:listTags"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/js6/s",
+          "query": {
+            "func": "mbox:listMessages"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/coremail/s/json",
+          "query": {
+            "func": "mbox:listMessages"
+          }
+        }
+      ]
+    }
   }
 }
