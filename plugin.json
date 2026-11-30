@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "io.github.ansermail.netease-tags",
+  "name": {
+    "en": "NetEase Mail Tags",
+    "zh-CN": "网易邮箱标签"
+  },
+  "description": {
+    "en": "Show NetEase webmail tags in Anser and optionally sync them as local tags.",
+    "zh-CN": "在雁信中显示网易网页邮箱标签，也可以同步为本地标签。"
+  },
+  "version": "1.0.0",
+  "minAppVersion": "0.1.54",
+  "permissions": ["netease.tags.manage"],
+  "contributes": {
+    "kind": "neteaseTags",
+    "sections": ["localSync", "accounts"]
+  }
+}
