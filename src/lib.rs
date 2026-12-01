@@ -140,9 +140,7 @@ impl Api<'_> {
         for style in styles {
             match self.call_with(style, func, body) {
                 Ok(value) => return Ok(value),
-                Err(error) if error.contains("会话") || error.contains("登录") => {
-                    return Err(error)
-                }
+                Err(error) if error == parser::SESSION_REQUIRED => return Err(error),
                 Err(error) => last = error,
             }
         }

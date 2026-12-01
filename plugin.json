@@ -10,7 +10,7 @@
     "en": "Show NetEase webmail tags in Anser and optionally sync them as local tags.",
     "zh-CN": "在雁信中显示网易网页邮箱标签，也可以同步为本地标签。"
   },
-  "version": "2.0.0",
+  "version": "2.0.1",
   "minAppVersion": "0.1.54",
   "permissions": [
     "web.session.request",
@@ -29,11 +29,55 @@
             "188.com": "https://mail.188.com/",
             "vip.163.com": "https://vip.163.com/",
             "vip.126.com": "https://vip.126.com/"
+          },
+          "loginPresentation": {
+            "reset": [".main", "#mainBg"],
+            "hide": [
+              ".header",
+              ".m-footer",
+              "#theme",
+              ".main-inner-wrap",
+              "#tips",
+              "#mask-wrap",
+              ".u-important-notice-wrapper",
+              ".upgrade-tips",
+              ".new-loginFunc"
+            ],
+            "layout": [".main-inner", "#mainCnt"],
+            "card": ".main-login-wrap",
+            "cardContent": "#loginBlock",
+            "qr": {
+              "trigger": "#lbApp",
+              "panel": "#appLoginTab"
+            }
           }
         },
         {
           "provider": "neteaseWork",
-          "loginUrl": "https://mail.qiye.163.com/"
+          "loginUrl": "https://mail.qiye.163.com/",
+          "loginPresentation": {
+            "reset": [".page"],
+            "hide": [
+              ".header",
+              ".footer",
+              ".sec-part",
+              ".app-list",
+              "#donwload_block",
+              "#sirius_pc_wrapper",
+              ".login-qr",
+              ".text-mod"
+            ],
+            "layout": [".main-part"],
+            "card": ".login-mod-wrapper",
+            "hideWhenQrOpen": [".app_sirius"],
+            "cardMinHeight": 376,
+            "qr": {
+              "trigger": "#loginform #appDashi",
+              "panel": "#codeContain",
+              "close": "#closeEntryBtn",
+              "overlay": true
+            }
+          }
         }
       ],
       "domains": [

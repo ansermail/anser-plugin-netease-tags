@@ -2,7 +2,12 @@ use super::*;
 use quick_xml::{events::Event, Reader};
 use serde_json::json;
 
+pub(super) const SESSION_REQUIRED: &str = "sessionRequired";
+
 pub(super) fn read_reply(status: u16, content_type: &str, text: &str) -> Result<Value> {
+    if matches!(status, 401 | 403) {
+        return Err(SESSION_REQUIRED.into());
+    }
     let body = parse_body(text)
         .map_err(|_| format!("网易网页返回了无法识别的数据（HTTP {status}，{content_type}）"))?;
     let code = body
@@ -303,9 +308,8 @@ fn classify_error(body: &Value, status: u16) -> String {
     if matches!(
         code,
         "FA_INVALID_SESSION" | "FA_UNAUTHORIZED" | "FA_SECURITY" | "NOT_LOGIN"
-    ) || matches!(status, 401 | 403)
-    {
-        return "网易网页会话已过期，请重新授权".into();
+    ) {
+        return SESSION_REQUIRED.into();
     }
     if !message.is_empty() {
         return format!("网易网页返回错误：{message}");
@@ -570,7 +574,7 @@ pub(super) fn list_messages(
     });
     let value = match api.call_json_post("mbox:listMessages", &body) {
         Ok(value) => value,
-        Err(error) if !error.contains("会话") && !error.contains("登录") => {
+        Err(error) if error != SESSION_REQUIRED => {
             let mut retry = body.clone();
             if let Some(object) = retry.as_object_mut() {
                 object.remove("returnTag");
@@ -635,6 +639,19 @@ mod tests {
         let quoted = parse_body(r#"{"name":"O'Neil","quote":"a\"b"}"#).unwrap();
         assert_eq!(quoted["name"], "O'Neil");
         assert_eq!(quoted["quote"], "a\"b");
+    }
+
+    #[test]
+    fn recognizes_session_rejection_in_successful_http_response() {
+        let rejected = "<result><code>FA_INVALID_SESSION</code></result>";
+        assert_eq!(
+            read_reply(200, "text/xml", rejected).unwrap_err(),
+            SESSION_REQUIRED
+        );
+        assert_eq!(
+            read_reply(401, "text/html", "").unwrap_err(),
+            SESSION_REQUIRED
+        );
     }
 
     #[test]
